@@ -117,7 +117,7 @@ pnpm dev
 https://<username>.github.io/<repository>/
 ```
 
-例如：`https://f-loat.github.io/xiaoplayer/`
+例如：`https://v1277chen.github.io/xiaoplayer/`
 
 ### 可選：自動上傳到微信平台
 
