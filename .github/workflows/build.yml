@@ -42,6 +42,46 @@ jobs:
           path: dist/
           retention-days: 30
 
+  # 部署到 GitHub Pages
+  deploy-pages:
+    runs-on: ubuntu-latest
+    needs: build
+    # 僅在推送到 main 分支時部署
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    # 設定 Pages 部署權限
+    permissions:
+      pages: write
+      id-token: write
+
+    # 設定部署環境
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # 1. 下載建置產出
+      - name: 下載建置產出
+        uses: actions/download-artifact@v4
+        with:
+          name: xiaoplayer-dist
+          path: dist/
+
+      # 2. 設定 Pages
+      - name: 設定 Pages
+        uses: actions/configure-pages@v5
+
+      # 3. 上傳到 Pages
+      - name: 上傳 Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+      # 4. 部署到 GitHub Pages
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   # 可選：自動上傳到微信平台（需要設定 secrets）
   # upload:
   #   runs-on: ubuntu-latest

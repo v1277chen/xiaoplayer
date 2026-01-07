@@ -91,12 +91,33 @@ pnpm dev
 - ✅ 自動安裝依賴並建置專案
 - ✅ 建置產出會作為 Artifact 保存 30 天
 - ✅ 支援手動觸發建置
+- ✅ **自動部署到 GitHub Pages**
 
 ### 使用方式
 
 1. **自動觸發**：推送程式碼到 `main` 或 `master` 分支
 2. **手動觸發**：在 GitHub 倉庫的 `Actions` 頁面點擊 `Run workflow`
 3. **下載建置結果**：在工作流運行完成後，於 `Artifacts` 區塊下載 `xiaoplayer-dist`
+
+### GitHub Pages 自動部署
+
+推送到 `main` 分支後，工作流會自動將建置產出部署到 GitHub Pages。
+
+#### 啟用步驟
+
+1. 進入 GitHub 倉庫的 `Settings` > `Pages`
+2. 在 **Source** 選項中選擇 `GitHub Actions`
+3. 推送程式碼到 `main` 分支，觸發自動部署
+
+#### 部署網址
+
+部署完成後，可透過以下網址訪問：
+
+```
+https://<username>.github.io/<repository>/
+```
+
+例如：`https://f-loat.github.io/xiaoplayer/`
 
 ### 可選：自動上傳到微信平台
 
