@@ -1,23 +1,56 @@
-<!--index.wxml-->
+<!--
+  @file pages/index/index.wxml
+  @description 首頁模板 - 音樂清單瀏覽界面
+
+  此模板定義了首頁的 UI 結構，包含：
+  - 導航列（標題、設定按鈕）
+  - 搜尋列
+  - 裝置列表
+  - 播放清單和專輯列表
+  - 歌曲搜尋結果
+-->
+
+<!-- =====================================================================
+     設定按鈕模板
+     ===================================================================== -->
 <template name="setting">
+  <!-- 設定按鈕 - 導航到設定頁面 -->
   <navigator slot="right" url="/pages/setting/index"
     class="w-full h-full rounded-full border-[0.5px] border-solid border-black border-opacity-10 box-border flex justify-center items-center bg-white bg-opacity-60 dark:bg-black dark:border-white dark:bg-opacity-10 dark:border-opacity-30" hover-class="bg-gray-200">
     <image src="/assets/icon/shezhi.svg" class="w-3/5 h-3/5 invert-icon" />
   </navigator>
 </template>
 
+<!-- =====================================================================
+     導航列
+     ===================================================================== -->
+<!-- 點擊標題可切換內外網連線 -->
 <navigation-bar back="{{false}}" title="卯卯音乐" bind:titletap="handleSwitchDomain">
   <template is="setting" />
 </navigation-bar>
 
+<!-- =====================================================================
+     主要內容區域 - 可滾動清單
+     ===================================================================== -->
 <scroll-view id="scrollview" class="flex-1 overflow-y-hidden px-3 box-border" scroll-y refresher-enabled
   bind:scrolltolower="handleLoadMore" type="list" show-scrollbar="{{false}}" bind:refresherrefresh="handleRefresh">
+
+  <!-- ==================================================================
+       搜尋列
+       ================================================================== -->
+  <!-- bind:change - 即時過濾 -->
+  <!-- bind:search - 搜尋播放 -->
+  <!-- bind:playtext - 文字 TTS 播放 -->
   <search-bar placeholder="请输入关键词" btnText="播放" bind:change="handleFilter" bind:search="handleSearch" bind:playtext="handlePlayText">
+    <!-- PC 端在搜尋列右側顯示設定按鈕 -->
     <view wx:if="{{isPC}}" class="h-7 w-7 ml-2">
       <template is="setting" />
     </view>
   </search-bar>
 
+  <!-- ==================================================================
+       設定元件（未連線或未設定時顯示）
+       ================================================================== -->
   <config
     wx:if="{{!serverConfig.domain || !connected}}"
     class="h-3/4"
@@ -26,11 +59,22 @@
     bind:switch="handleSwitchDomain"
   />
 
+  <!-- ==================================================================
+       已連線內容區域
+       ================================================================== -->
   <block wx:elif="{{playlists.length}}">
+
+    <!-- ================================================================
+         裝置列表（可選顯示）
+         ================================================================ -->
     <device-list wx:if="{{homeDevices}}" />
 
+    <!-- ================================================================
+         播放清單區塊
+         ================================================================ -->
     <view class="text-base font-bold my-3">歌单</view>
 
+    <!-- 系統播放清單（所有歌曲、最近新增、收藏）+ 自訂播放清單 -->
     <music-item
       wx:for="{{playlists}}"
       wx:key="name"
@@ -45,13 +89,18 @@
       bind:operation="handleListOperation"
     />
 
+    <!-- 新建歌單按鈕 -->
     <view class="flex items-center w-full p-2.5 rounded-md transition-all text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800/20" bind:tap="createPlaylist">
       <image class="w-4 h-4 invert-icon" src="/assets/icon/tianjia.svg" />
       <view class="ml-2">新建歌单</view>
     </view>
 
+    <!-- ================================================================
+         專輯區塊
+         ================================================================ -->
     <view wx:if="{{list.length}}" class="text-base font-bold my-3">专辑</view>
 
+    <!-- 專輯列表 -->
     <music-item
       wx:for="{{list}}"
       wx:key="name"
@@ -62,8 +111,12 @@
       bind:tap="handleViewTap"
     />
 
+    <!-- ================================================================
+         歌曲搜尋結果區塊
+         ================================================================ -->
     <view wx:if="{{musics.length}}" class="text-base font-bold my-3">歌曲</view>
 
+    <!-- 搜尋到的歌曲列表 - 點擊直接播放 -->
     <music-item
       wx:for="{{musics}}"
       wx:key="*this"
@@ -74,6 +127,11 @@
   </block>
 </scroll-view>
 
+<!-- =====================================================================
+     底部元件
+     ===================================================================== -->
+<!-- 備用應用程式列（用於不支援 Skyline 的平台） -->
 <fallback-app-bar />
 
+<!-- 廣播播放器元件（用於 M3U8 直播串流） -->
 <radio-player />

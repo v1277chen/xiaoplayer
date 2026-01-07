@@ -1,64 +1,110 @@
-<!--index.wxml-->
-<navigation-bar back title="服务配置 {{version ? 'v' + version : ''}}" />
+<!--
+  @file pages/setting/more.wxml
+  @description 更多設定頁面模板 - XiaoMusic 服務進階設定
+
+  此模板定義了更多設定頁面的 UI 結構：
+  - 小米帳號密碼設定
+  - 功能開關設定
+  - 控制台認證設定
+-->
+
+<!-- 導航列 - 顯示版本號 -->
+<navigation-bar back title="服務設定 {{version ? 'v' + version : ''}}" />
 
 <scroll-view class="flex-1 overflow-y-hidden px-4 box-border" scroll-y show-scrollbar="{{false}}">
+
+  <!-- =====================================================================
+       小米帳號設定
+       ===================================================================== -->
 	<xiao-cell>
-		<view>小米账号</view>
-		<input class="flex-1 ml-2 -mb-1" value="{{formData.account}}"  placeholder="请输入" data-name="account" bind:input="handleFormChange"></input>
+		<view>小米帳號</view>
+		<input class="flex-1 ml-2 -mb-1" value="{{formData.account}}"  placeholder="請輸入" data-name="account" bind:input="handleFormChange"></input>
 	</xiao-cell>
 	<xiao-cell>
-		<view>小米密码</view>
-		<input class="flex-1 ml-2 -mb-1" password value="{{formData.password}}" placeholder="请输入" data-name="password" bind:input="handleFormChange"></input>
+		<view>小米密碼</view>
+		<input class="flex-1 ml-2 -mb-1" password value="{{formData.password}}" placeholder="請輸入" data-name="password" bind:input="handleFormChange"></input>
 	</xiao-cell>
+
+  <!-- =====================================================================
+       功能開關設定
+       ===================================================================== -->
+
+  <!-- 勾選所有裝置 -->
   <xiao-cell extClass="justify-between">
-		<view>勾选所有设备</view>
+		<view>勾選所有裝置</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.device_all}}" data-name="device_all" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 歌曲刮削（需要支援此功能的版本） -->
   <xiao-cell wx:if="{{musicScrape}}" extClass="justify-between">
 		<view>歌曲刮削</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.enable_save_tag}}" data-name="enable_save_tag" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 語音控制 -->
 	<xiao-cell extClass="justify-between">
-		<view>语音控制</view>
+		<view>語音控制</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.pull_ask}}" data-name="pull_ask" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 相容模式 -->
 	<xiao-cell extClass="justify-between">
-		<view>兼容模式</view>
+		<view>相容模式</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.use_music_api}}" data-name="use_music_api" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 繼續播放 -->
 	<xiao-cell extClass="justify-between">
-		<view>继续播放（可能导致兼容性问题）</view>
+		<view>繼續播放（可能導致相容性問題）</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.continue_play}}" data-name="continue_play" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 延遲播放 -->
 	<xiao-cell>
-		<view>延迟播放</view>
-		<input class="flex-1 ml-2 -mb-1" value="{{formData.delay_sec}}"  placeholder="请输入" data-name="delay_sec" bind:input="handleFormChange"></input>
+		<view>延遲播放</view>
+		<input class="flex-1 ml-2 -mb-1" value="{{formData.delay_sec}}"  placeholder="請輸入" data-name="delay_sec" bind:input="handleFormChange"></input>
 		<view class="pr-2">秒</view>
 	</xiao-cell>
+
+  <!-- 播放口令 -->
 	<xiao-cell>
 		<view>播放口令</view>
-		<input class="flex-1 ml-2 -mb-1" value="{{formData.keywords_play}}"  placeholder="请输入" data-name="keywords_play" bind:input="handleFormChange"></input>
+		<input class="flex-1 ml-2 -mb-1" value="{{formData.keywords_play}}"  placeholder="請輸入" data-name="keywords_play" bind:input="handleFormChange"></input>
 	</xiao-cell>
+
+  <!-- 停止口令 -->
 	<xiao-cell>
 		<view>停止口令</view>
-		<input class="flex-1 ml-2 -mb-1" value="{{formData.keywords_stop}}"  placeholder="请输入" data-name="keywords_stop" bind:input="handleFormChange"></input>
+		<input class="flex-1 ml-2 -mb-1" value="{{formData.keywords_stop}}"  placeholder="請輸入" data-name="keywords_stop" bind:input="handleFormChange"></input>
 	</xiao-cell>
+
+  <!-- =====================================================================
+       控制台認證設定
+       ===================================================================== -->
+
+  <!-- 控制台密碼驗證開關 -->
 	<xiao-cell extClass="justify-between">
-		<view>控制台密码验证</view>
+		<view>控制台密碼驗證</view>
 		<switch class="scale-75" type="checkbox" checked="{{formData.auth}}" data-name="auth" bind:change="handleFormChange" />
 	</xiao-cell>
+
+  <!-- 控制台帳戶和密碼（僅在啟用密碼驗證時顯示） -->
 	<block wx:if="{{formData.auth}}">
 		<xiao-cell>
-			<view>控制台账户</view>
-			<input class="flex-1 ml-2 -mb-1" value="{{formData.httpauth_username}}" placeholder="请输入" data-name="httpauth_username" bind:input="handleFormChange"></input>
+			<view>控制台帳戶</view>
+			<input class="flex-1 ml-2 -mb-1" value="{{formData.httpauth_username}}" placeholder="請輸入" data-name="httpauth_username" bind:input="handleFormChange"></input>
 		</xiao-cell>
 		<xiao-cell>
-			<view>控制台密码</view>
-			<input class="flex-1 ml-2 -mb-1" password value="{{formData.httpauth_password}}" placeholder="请输入" data-name="httpauth_password" bind:input="handleFormChange"></input>
+			<view>控制台密碼</view>
+			<input class="flex-1 ml-2 -mb-1" password value="{{formData.httpauth_password}}" placeholder="請輸入" data-name="httpauth_password" bind:input="handleFormChange"></input>
 		</xiao-cell>
 	</block>
+
+  <!-- 儲存按鈕 -->
 	<div class="flex justify-center my-2">
-		<button class="bg-blue-500/80 dark:bg-blue-500/60 text-white" bind:tap="handleSaveConfig">保存服务配置</button>
+		<button class="bg-blue-500/80 dark:bg-blue-500/60 text-white" bind:tap="handleSaveConfig">儲存服務設定</button>
 	</div>
+
+  <!-- GitHub 連結 -->
 	<github-link title="Hanxi/xiaomusic" link="https://github.com/hanxi/xiaomusic" />
 </scroll-view>

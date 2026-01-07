@@ -1,10 +1,33 @@
+<!--
+  @file pages/list/index.wxml
+  @description 歌曲清單頁面模板 - 顯示播放清單或專輯中的歌曲
+
+  此模板定義了歌曲清單頁面的 UI 結構：
+  - 導航列（含返回按鈕和標題）
+  - 搜尋列
+  - 歌曲列表（支援無限滾動）
+-->
+
+<!-- 導航列 - 顯示清單標題 -->
 <navigation-bar back title="{{title || name}}" />
 
+<!-- =====================================================================
+     可滾動的歌曲列表
+     ===================================================================== -->
 <scroll-view class="flex-1 overflow-y-hidden px-3 box-border" scroll-y type="list"
   show-scrollbar="{{false}}" bind:scrolltolower="handleLoadMore">
+
+  <!-- 搜尋列 -->
   <view class="mb-3">
     <search-bar placeholder="请输入关键词" bind:change="handleFilter" />
   </view>
+
+  <!-- ==================================================================
+       歌曲列表
+       - 使用 music-item 元件顯示每首歌曲
+       - 點擊播放歌曲
+       - 操作按鈕顯示更多選項
+       ================================================================== -->
   <music-item
     wx:for="{{list}}"
     wx:key="name"
@@ -19,4 +42,5 @@
   />
 </scroll-view>
 
+<!-- 備用應用程式列（用於不支援 Skyline 的平台） -->
 <fallback-app-bar />

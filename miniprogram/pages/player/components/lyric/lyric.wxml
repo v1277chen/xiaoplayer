@@ -8,6 +8,6 @@
       <view wx:else>{{item.lrc}}</view>
     </view>
   </block>
-  <view wx:else id="item-0">{{musicLyricLoading ? '歌词加载中...' : '暂无歌词'}}</view>
+  <view wx:else id="item-0">{{musicLyricLoading ? '歌詞載入中...' : '暫無歌詞'}}</view>
   <view class="h-32"></view>
 </scroll-view>

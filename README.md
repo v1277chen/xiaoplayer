@@ -81,3 +81,29 @@ pnpm dev
 <p>
   <img alt="赞赏码" src="https://assets-1251785959.cos.ap-beijing.myqcloud.com/reward.png" width="24%" />
 </p>
+
+## GitHub Actions 自動建置
+
+本專案已設定 GitHub Actions 工作流，每次推送到 `main` 或 `master` 分支時會自動建置專案。
+
+### 工作流功能
+
+- ✅ 自動安裝依賴並建置專案
+- ✅ 建置產出會作為 Artifact 保存 30 天
+- ✅ 支援手動觸發建置
+
+### 使用方式
+
+1. **自動觸發**：推送程式碼到 `main` 或 `master` 分支
+2. **手動觸發**：在 GitHub 倉庫的 `Actions` 頁面點擊 `Run workflow`
+3. **下載建置結果**：在工作流運行完成後，於 `Artifacts` 區塊下載 `xiaoplayer-dist`
+
+### 可選：自動上傳到微信平台
+
+如需啟用自動上傳功能，請：
+
+1. 在微信公眾平台取得小程式的 `AppID` 和上傳金鑰
+2. 在 GitHub 倉庫設定以下 Secrets：
+   - `WEAPP_APPID`：小程式 AppID
+   - `WEAPP_PRIVATE_KEY`：上傳金鑰內容
+3. 取消 `.github/workflows/build.yml` 中 `upload` job 的註解

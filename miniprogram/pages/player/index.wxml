@@ -1,75 +1,163 @@
+<!--
+  @file pages/player/index.wxml
+  @description 播放器頁面模板 - 全螢幕音樂播放界面
+
+  此模板定義了播放器頁面的 UI 結構，包含：
+  - 頂部狀態列和關閉按鈕
+  - 封面模式：專輯封面、歌曲資訊、迷你歌詞
+  - 歌詞模式：全螢幕大歌詞顯示
+  - 底部控制區：時間條、播放控制、音量調整
+-->
+
+<!-- 垂直拖曳手勢處理器 - 用於下滑關閉頁面 -->
 <vertical-drag-gesture-handler worklet:ongesture="handleGesture">
+
+<!-- 主容器 - 使用主題色作為背景 -->
 <view
   class="absolute top-0 left-0 right-0 bottom-0 flex flex-col px-4 overflow-hidden text-[#e6e6e6] transition-colors duration-500 pointer-events-auto pb-[env(safe-area-inset-bottom)] {{did ? 'opacity-100' : 'opacity-0'}}" style="background-color:{{primaryColor}}">
+
+  <!-- ====================================================================
+       頂部區域 - 狀態列留白和關閉按鈕
+  ==================================================================== -->
   <view class="flex flex-col shrink-0 overflow-hidden box-border">
+    <!-- 狀態列高度佔位 -->
     <view style="height: {{statusBarHeight}}px;" />
     <view class="flex flex-col justify-center flex-1 pt-3">
+      <!-- 關閉按鈕（下滑箭頭圖示） -->
       <image class="w-6 h-6 opacity-60" mode="aspectFill" src="/assets/icon/shouqi.svg" bind:tap="handleClose" />
     </view>
   </view>
 
+  <!-- ====================================================================
+       主要內容區域 - 封面模式或歌詞模式
+  ==================================================================== -->
   <view class="flex-1 flex flex-col justify-center">
+
+    <!-- ================================================================
+         封面模式
+    ================================================================ -->
     <block wx:if="{{mode === 'cover'}}">
+
+      <!-- 專輯封面 -->
+      <!-- 點擊：切換到歌詞模式 -->
+      <!-- 長按：複製歌曲連結 -->
       <view class="mt-4 text-center" bind:tap="handleModeToggle" bind:longpress="handleCopyLink">
         <image mode="aspectFill" class="w-[680rpx] h-[680rpx] max-w-[40vh] max-h-[40vh] mx-auto rounded-full bg-cover bg-center" style="background-color: #fff1;background-image: url({{DEFAULT_COVER}});" src="{{musicCover}}" />
       </view>
 
+      <!-- 歌曲資訊列 -->
       <view class="flex flex-col text-lg mt-4">
         <view class="flex justify-between">
+          <!-- 歌曲名稱 - 點擊可重新刮削歌詞 -->
           <text class="font-medium" overflow="ellipsis" bind:tap="handleFetchLyric">{{musicName || 'xiaoplayer'}}</text>
+
+          <!-- 操作按鈕組 -->
           <view class="flex shrink-0 items-center opacity-80">
+            <!-- 倍速按鈕（僅本機播放顯示） -->
             <image wx:if="{{did === 'host'}}" class="w-[36rpx] h-[36rpx] p-1" src="/assets/icon/beisu{{speed}}.svg"
               bind:tap="handleSpeed" />
+
+            <!-- 收藏按鈕 -->
+            <!-- 點擊：切換收藏狀態 -->
+            <!-- 長按：加入播放清單 -->
             <image wx:if="{{did !== 'host' || playlist}}" class="w-5 h-5 p-1 ml-1" src="/assets/icon/{{isFavorite ? 'yishoucang' : 'shoucang'}}.svg"
               bind:tap="handleToggleFavorite" bind:longpress="handleAddToList" />
+
+            <!-- 裝置切換按鈕 -->
             <image class="w-5 h-5 p-1 ml-1" src="/assets/icon/diantai.svg" bind:tap="handleSwitchDevice" />
+
+            <!-- 更多操作按鈕 -->
             <image class="w-5 h-5 p-1 ml-1" src="/assets/icon/gengduo.svg" bind:tap="handleMoreOperation" />
           </view>
         </view>
+
+        <!-- 當前裝置名稱 - 點擊可切換裝置 -->
         <text class="text-sm opacity-80" bind:tap="handleSwitchDevice">{{currentDevice.name}}</text>
       </view>
 
+      <!-- 迷你歌詞元件 -->
+      <!-- 點擊：切換到歌詞模式 -->
+      <!-- 長按：調整歌詞偏移 -->
       <view class="shrink-0 mt-2" bind:tap="handleModeToggle" bind:longpress="hanldeLyricOffset">
         <lyric />
       </view>
     </block>
 
+    <!-- ================================================================
+         歌詞模式
+    ================================================================ -->
     <view wx:else class="relative flex-1 p-2">
+      <!-- 大歌詞元件 -->
+      <!-- 點擊：切換到封面模式 -->
+      <!-- 長按：調整歌詞偏移 -->
       <lyric-large bind:tap="handleModeToggle" bind:longpress="hanldeLyricOffset" />
 
+      <!-- 歌詞模式右下角操作按鈕 -->
       <view class="flex absolute right-0 bottom-0 opacity-60 z-10">
+        <!-- 收藏按鈕 -->
         <image wx:if="{{did !== 'host' || playlist}}" class="w-5 h-5 p-1 mr-1" src="/assets/icon/{{isFavorite ? 'yishoucang' : 'shoucang'}}.svg"
               catch:tap="handleToggleFavorite" catch:longpress="handleAddToList" />
+        <!-- 更多操作按鈕 -->
         <image class="w-5 h-5 p-1 ml-1" src="/assets/icon/gengduo.svg" catch:tap="handleMoreOperation" />
       </view>
     </view>
 
+    <!-- ================================================================
+         時間進度條元件
+    ================================================================ -->
     <time-bar class="mt-2" />
 
+    <!-- ================================================================
+         播放控制區
+    ================================================================ -->
     <view class="flex justify-between items-center px-3 mt-2 opacity-80">
+      <!-- 播放順序按鈕（單曲循環/隨機/列表循環） -->
       <image class="w-6 h-6 opacity-60" src="/assets/icon/{{orderIconMap[playOrder] || 'liebiaoxunhuan'}}.svg"
         bind:tap="handleSwitchOrder" />
+
+      <!-- 上一首按鈕 -->
       <image class="w-8 h-8" src="/assets/icon/shangyiqu.svg" bind:tap="handlePlayPrevMusic" />
+
+      <!-- 播放/暫停按鈕 -->
       <image class="w-12 h-12" src="{{status === 'paused' ? '/assets/icon/zanting.svg' : '/assets/icon/bofangzhong.svg'}}"
         bind:tap="handlePlayToggle" />
+
+      <!-- 下一首按鈕 -->
       <image class="w-8 h-8" src="/assets/icon/xiayiqu.svg" bind:tap="handlePlayNextMusic" />
+
+      <!-- 播放清單按鈕 -->
       <image class="w-5 h-5 opacity-60" src="/assets/icon/bofangliebiao.svg" bind:tap="handlePlayingList" />
     </view>
 
+    <!-- ================================================================
+         音量控制區
+    ================================================================ -->
     <view class="mt-2 pb-2 flex items-center opacity-60">
+      <!-- 音量減少按鈕 -->
       <image class="p-1 w-2.5 h-3" src="/assets/icon/jian.svg" bind:tap="handleVolumeDown" />
+
+      <!-- 音量滑動條 -->
       <slider value="{{volume}}" class="flex-1 mx-2" activeColor="#fff" backgroundColor="#fff6" block-size="{{16}}"
         bindchanging="handleVolumeChanging" bindchange="handleVolumeChange"></slider>
+
+      <!-- 音量增加按鈕 -->
       <image class="p-1 w-3 h-3" src="/assets/icon/jia.svg" bind:tap="handleVolumeUp" />
     </view>
   </view>
 
+  <!-- ====================================================================
+       歌詞模式底部資訊列
+  ==================================================================== -->
   <view wx:if="{{mode === 'lyric'}}" class="flex justify-between items-center pb-4">
+    <!-- 歌曲名稱 - 點擊可重新刮削歌詞 -->
     <text class="font-medium text-lg leading-none" overflow="ellipsis" bind:tap="handleFetchLyric">{{musicName || 'xiaoplayer'}}</text>
+
+    <!-- 當前裝置資訊 - 點擊可切換裝置 -->
     <view class="flex items-center py-1 opacity-80" bind:tap="handleSwitchDevice">
       <text class="text-sm shrink-0">{{currentDevice.name}}</text>
       <image class="w-4 h-4 ml-1 py-0.5 opacity-80" src="/assets/icon/diantai.svg" />
     </view>
   </view>
+
 </view>
 </vertical-drag-gesture-handler>
